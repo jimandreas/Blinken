@@ -10,6 +10,5 @@
          a restored postedAtMs can poison the continuous-mode safety cap for a reused notification
          key (see ActiveNotificationsStore.add). -->
     <exclude domain="sharedpref" path="blinken_active_notifications.xml"/>
-    <exclude domain="sharedpref" path="blinken_eco_debounce.xml"/>
     <exclude domain="sharedpref" path="blinken_dismiss_cooldown.xml"/>
 </full-backup-content>

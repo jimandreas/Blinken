@@ -19,39 +19,19 @@ class NotificationFilterTest {
     @Test
     fun `returns null for package not in allowlist`() {
         val settings = AppSettings(entries = listOf(entry))
-        assertNull(resolveBlink("com.other.app", settings, elapsedSinceLastFlashMs = null))
+        assertNull(resolveBlink("com.other.app", settings))
     }
 
     @Test
     fun `returns null for disabled entry`() {
         val settings = AppSettings(entries = listOf(entry.copy(enabled = false)))
-        assertNull(resolveBlink(entry.packageName, settings, elapsedSinceLastFlashMs = null))
+        assertNull(resolveBlink(entry.packageName, settings))
     }
 
     @Test
     fun `returns spec for matching enabled entry`() {
         val settings = AppSettings(entries = listOf(entry))
-        val spec = resolveBlink(entry.packageName, settings, elapsedSinceLastFlashMs = null)
-        assertEquals(BlinkSpec(entry.colorArgb, entry.durationMs), spec)
-    }
-
-    @Test
-    fun `eco mode suppresses flash within debounce window`() {
-        val settings = AppSettings(entries = listOf(entry), ecoModeEnabled = true)
-        assertNull(resolveBlink(entry.packageName, settings, elapsedSinceLastFlashMs = 1000L))
-    }
-
-    @Test
-    fun `eco mode allows flash after debounce window`() {
-        val settings = AppSettings(entries = listOf(entry), ecoModeEnabled = true)
-        val spec = resolveBlink(entry.packageName, settings, elapsedSinceLastFlashMs = 10_000L)
-        assertEquals(BlinkSpec(entry.colorArgb, entry.durationMs), spec)
-    }
-
-    @Test
-    fun `non-eco mode ignores debounce window`() {
-        val settings = AppSettings(entries = listOf(entry), ecoModeEnabled = false)
-        val spec = resolveBlink(entry.packageName, settings, elapsedSinceLastFlashMs = 0L)
+        val spec = resolveBlink(entry.packageName, settings)
         assertEquals(BlinkSpec(entry.colorArgb, entry.durationMs), spec)
     }
 

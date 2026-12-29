@@ -36,10 +36,6 @@ class AllowlistRepository(private val context: Context) {
         }
     }
 
-    suspend fun setEcoModeEnabled(enabled: Boolean) {
-        update { current -> current.copy(ecoModeEnabled = enabled) }
-    }
-
     private suspend fun update(transform: (AppSettings) -> AppSettings) {
         context.dataStore.edit { prefs ->
             val current = prefs[APP_SETTINGS_KEY]?.let { raw ->

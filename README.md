@@ -11,6 +11,7 @@ The name is short for "Blinkenlights," a nod to the German-English computer-room
 ## How it works
 
 1. Grant Blinken notification access (Settings → Apps → Special access → Notification access) — there's no runtime permission dialog for this. On Android 13+/14+ it also needs the notification and full-screen-notification permissions; Blinken's settings screen prompts for whichever of these are missing.
+   - **Installing from GitHub Releases (Android 13+):** Android blocks notification access for sideloaded APKs as a "restricted setting." If it says access was denied, open **Settings → Apps → Blinken → ⋮ (top right) → Allow restricted settings** (or tap **Open App info** in Blinken's permission banner), confirm with your PIN/fingerprint, and then enable notification access.
 2. Add apps to the allowlist in Blinken's settings screen, and pick a color and flash duration for each.
 3. When an allowlisted app posts a notification, Blinken shows something over the lock screen without unlocking the device or lighting up the whole display:
    - **Unplugged:** a brief colored badge with that app's icon, auto-dismissing after a few seconds. If the notification is still unread a minute later, it shows again — repeating until you read or dismiss it.
@@ -19,14 +20,13 @@ The name is short for "Blinkenlights," a nod to the German-English computer-room
 
 Blinken keeps itself out of the way automatically, too: it shows nothing while you're actively using the unlocked phone, and nothing while a call is ringing or in progress — an incoming call owns the lock screen, and the "you missed a call" badge appears afterwards like any other notification.
 
-An "eco mode" toggle limits how often repeat notifications from the same app can re-trigger the *first* flash (the repeat-until-dismissed reminders are a separate, slower cadence and aren't affected by eco mode).
-
 ## Status
 
-v1.7: notification listening, per-app allowlist with color/duration, the lockscreen flash, repeat-until-dismissed reminders, the continuous charging-mode snake display, and an in-app About screen (source link, version) are implemented. The snake display hides the status and navigation bars for a true full-screen sweep (swipe from an edge to reveal them briefly).
+v1.8: notification listening, per-app allowlist with color/duration, the lockscreen flash, repeat-until-dismissed reminders, the continuous charging-mode snake display, and an in-app About screen (source link, version) are implemented. The snake display hides the status and navigation bars for a true full-screen sweep (swipe from an edge to reveal them briefly).
 
 New since v1.4:
 
+- **Simplified settings & sideloading help (v1.8).** Removed the unused eco-mode toggle and debounce store, and added Android 13+ restricted-settings instructions with an **Open App info** shortcut in the notification-access banner for GitHub Release installs.
 - **Toolchain & dependency upgrade (v1.7).** Upgraded Gradle (`9.6.1`), AGP (`9.5.3`), Kotlin (`2.5.0`), `compileSdk` (`37.1`, `targetSdk 36`), Compose BOM (`2026.12.00`), AndroidX/DataStore/Serialization libraries, and CI JDK (`21`).
 - **Touch-to-dismiss (v1.6).** Fixes a serious bug: because the display draws over the lock screen and had no dismiss gesture, a locked, charging phone whose notifications couldn't be cleared without unlocking (a missed call, for instance) could become impossible to unlock — the power button only made the display reappear. Any touch now dismisses it for 30 seconds.
 - **Call suppression (v1.5).** The display no longer appears over an incoming-call screen ([#1](https://github.com/jimandreas/Blinken/issues/1)).

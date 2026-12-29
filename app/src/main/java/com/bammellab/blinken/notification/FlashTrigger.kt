@@ -38,9 +38,8 @@ private const val TRIGGER_NOTIFICATION_TIMEOUT_MS = 3_000L
 
 // Single choke point for "should the display be showing at all right now", shared by both
 // trigger paths (first arrival, FlashReminderReceiver, ContinuousNudgeReceiver, the service's
-// screen-off/power receiver) and re-used by BlinkenListenerService to decide whether a
-// suppressed flash should still consume its eco-mode debounce budget (it must not). Returns a
-// human-readable reason for logging, or null when the display may show.
+// screen-off/power receiver). Returns a human-readable reason for logging, or null when the
+// display may show.
 fun flashSuppressedReason(context: Context): String? = when {
     isDeviceInActiveUnlockedUse(context) -> "device unlocked and in use"
     isCallRingingOrActive(context) -> "phone call ringing or in progress"

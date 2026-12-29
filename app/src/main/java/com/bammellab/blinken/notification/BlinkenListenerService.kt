@@ -4,8 +4,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.SharedPreferences
-import android.os.SystemClock
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
@@ -25,14 +23,12 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
 private const val TAG = "BlinkenListenerService"
-private const val ECO_DEBOUNCE_PREFS = "blinken_eco_debounce"
 
 class BlinkenListenerService : NotificationListenerService() {
 
     private var serviceJob: Job? = null
     private lateinit var scope: CoroutineScope
     private lateinit var repository: AllowlistRepository
-    private lateinit var ecoDebouncePrefs: SharedPreferences
 
     // Null until the DataStore Flow's first emission lands; onNotificationPosted falls back
     // to a one-shot suspend read rather than treating "not loaded yet" as "empty allowlist".
@@ -43,7 +39,6 @@ class BlinkenListenerService : NotificationListenerService() {
     override fun onCreate() {
         super.onCreate()
         repository = AllowlistRepository(applicationContext)
-        ecoDebouncePrefs = getSharedPreferences(ECO_DEBOUNCE_PREFS, MODE_PRIVATE)
     }
 
     override fun onListenerConnected() {
@@ -56,7 +51,7 @@ class BlinkenListenerService : NotificationListenerService() {
             .onEach {
                 Log.d(
                     TAG,
-                    "settings updated: ecoMode=${it.ecoModeEnabled} entries=${it.entries.map { e -> "${e.packageName}(enabled=${e.enabled})" }}",
+                    "settings updated: entries=${it.entries.map { e -> "${e.packageName}(enabled=${e.enabled})" }}",
                 )
                 cachedSettings.value = it
             }
@@ -188,37 +183,20 @@ class BlinkenListenerService : NotificationListenerService() {
 
     private fun handleNotification(sbn: StatusBarNotification, settings: AppSettings) {
         val packageName = sbn.packageName
-        val now = SystemClock.elapsedRealtime()
-        val lastFlash = ecoDebouncePrefs.getLong(packageName, -1L).takeIf { it >= 0L }
-        val elapsedSinceLastFlash = lastFlash?.let { now - it }
-        Log.d(TAG, "elapsedSinceLastFlash for $packageName: $elapsedSinceLastFlash ms (ecoMode=${settings.ecoModeEnabled})")
-
         val entry = settings.entries.firstOrNull { it.packageName == packageName }
         val spec = resolveBlink(
             packageName = packageName,
             settings = settings,
-            elapsedSinceLastFlashMs = elapsedSinceLastFlash,
         )
         if (spec == null) {
             val reason = when {
                 entry == null -> "no allowlist entry for $packageName"
-                !entry.enabled -> "entry for $packageName is disabled"
-                else -> "eco-mode debounce for $packageName"
+                else -> "entry for $packageName is disabled"
             }
             Log.d(TAG, "resolveBlink returned null: $reason")
             return
         }
         Log.d(TAG, "resolveBlink matched $packageName: color=${spec.colorArgb.toString(16)} durationMs=${spec.durationMs}")
-
-        // Only record an eco-debounce timestamp for a flash that will actually show - the
-        // trigger is suppressed while the device is in active unlocked use or while a call is
-        // ringing/in progress (see FlashTrigger.flashSuppressedReason), and a never-shown flash
-        // must not debounce away the next real one. Active-notification tracking and
-        // reminder/nudge scheduling below still run regardless, so the display picks the
-        // notification up as soon as the device locks again / the call ends.
-        if (flashSuppressedReason(this) == null) {
-            ecoDebouncePrefs.edit().putLong(packageName, now).apply()
-        }
 
         // Store update runs before posting the trigger, so SnakeScreen's first composed frame
         // (once FlashActivity launches) can never miss this notification in a race.

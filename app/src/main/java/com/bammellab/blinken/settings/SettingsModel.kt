@@ -17,7 +17,6 @@ data class AppSettings(
     val entries: List<AppEntry> = emptyList(),
     val globalDefaultColorArgb: Int = DEFAULT_COLOR_ARGB,
     val globalDefaultDurationMs: Long = DEFAULT_DURATION_MS,
-    val ecoModeEnabled: Boolean = false,
 ) {
     companion object {
         const val DEFAULT_COLOR_ARGB: Int = 0xFF4DD8FF.toInt()

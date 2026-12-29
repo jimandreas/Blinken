@@ -42,7 +42,7 @@ Single Gradle module (`:app`), package-by-feature under `app/src/main/java/com/b
 - `notification/` — System integration & scheduling:
   - `BlinkenListenerService.kt` — `NotificationListenerService`; listens for allowlisted notifications, reconciles active notifications on connect and screen-off/power changes, registers dynamic receiver for `ACTION_SCREEN_OFF`, `ACTION_USER_PRESENT`, `ACTION_POWER_CONNECTED`, and `ACTION_POWER_DISCONNECTED`.
   - `FlashTrigger.kt` — Posts silent, `IMPORTANCE_HIGH`, `VISIBILITY_SECRET` full-screen-intent notifications (3s timeout) to launch `FlashActivity`; `flashSuppressedReason()` is the single suppression choke point (active unlocked use, active/ringing call, or 30s user-dismiss cooldown).
-  - `NotificationFilter.kt` — Pure decision logic: `resolveBlink()` (allowlist + eco-mode debounce for initial arrival) and `resolveVisibleSegments()` (30-min `CONTINUOUS_SAFETY_CAP_MS` display filter).
+  - `NotificationFilter.kt` — Pure decision logic: `resolveBlink()` (allowlist matching for initial arrival) and `resolveVisibleSegments()` (30-min `CONTINUOUS_SAFETY_CAP_MS` display filter).
   - `ActiveNotificationsStore.kt` — Cross-package `StateFlow<List<ActiveNotification>>` backed by JSON in `SharedPreferences` (`blinken_active_notifications`), plus `mergeReconciled()` and continuous nudge alarm scheduling.
   - `ActiveReminders.kt`, `FlashReminderReceiver.kt`, `ContinuousNudgeReceiver.kt` — Mutually exclusive self-terminating `AlarmManager.setAndAllowWhileIdle` (~60s inexact) loops: per-package reminders when unplugged vs. a single global nudge when charging.
   - `ChargingState.kt`, `DeviceLockState.kt`, `CallState.kt`, `DismissCooldown.kt`, `ListenerStatus.kt` — System state & permission helpers.
@@ -65,13 +65,13 @@ Single Gradle module (`:app`), package-by-feature under `app/src/main/java/com/b
 
 ### Strict "Do Not" Rules
 - **Do not** call `startActivity()` directly from `BlinkenListenerService` — Android blocks background activity starts (BAL) silently; always trigger via `FlashTrigger`'s full-screen-intent notification.
-- **Do not** bypass `FlashTrigger.flashSuppressedReason()` or record eco-mode debounce timestamps when a flash is suppressed.
+- **Do not** bypass `FlashTrigger.flashSuppressedReason()` when triggering a lockscreen display.
 - **Do not** remove or weaken `FlashActivity`'s touch/back dismissal (`dispatchTouchEvent` / `onBackPressedDispatcher`) or the 30s `DismissCooldown` — tightening re-triggers without a user escape hatch causes a lockscreen lockout.
 - **Do not** remove `FlashActivity.onNewIntent()`, or forget to clear `FLAG_KEEP_SCREEN_ON` and restore system bars when the reused `singleTask` instance switches from continuous to legacy mode.
 - **Do not** rename `FlashActivity.setSystemBarsHidden()` to `setImmersive()` — it would shadow `Activity.setImmersive()`.
 - **Do not** remove `Build.VERSION.SDK_INT` branches for `minSdk 24` compatibility (e.g., lockscreen flags, 2-arg `onNotificationRemoved(sbn, rankingMap)` instead of the API 26+ 3-arg overload) or remove the `<queries>` manifest entry needed for `InstalledAppsProvider` on Android 11+.
 - **Do not** replace `AudioManager.getMode()` with `TelephonyManager.getCallState()` (requires `READ_PHONE_STATE` on API 31+), replace `EXTRA_PLUGGED != 0` with `BatteryManager.isCharging()` (breaks docked/topped-off phones), or switch to exact alarms (`SCHEDULE_EXACT_ALARM`).
 - **Do not** reuse per-app `AppEntry.durationMs` as the continuous-mode safety cap — keep `NotificationFilter.CONTINUOUS_SAFETY_CAP_MS` separate.
-- **Do not** back up transient runtime SharedPreferences (`blinken_active_notifications.xml`, `blinken_eco_debounce.xml`, `blinken_dismiss_cooldown.xml` must stay excluded in `backup_rules.xml` and `data_extraction_rules.xml`), and do not skip refreshing `postedAtMs` in `ActiveNotificationsStore.add()`.
+- **Do not** back up transient runtime SharedPreferences (`blinken_active_notifications.xml`, `blinken_dismiss_cooldown.xml` must stay excluded in `backup_rules.xml` and `data_extraction_rules.xml`), and do not skip refreshing `postedAtMs` in `ActiveNotificationsStore.add()`.
 - **Do not** add a ViewModel layer, Navigation Compose (`NavHost`), or a foreground service without an explicit architectural decision.
 - **Do not** leave `adb shell dumpsys battery unplug` set after testing — always run `adb shell dumpsys battery reset`.

@@ -22,7 +22,6 @@ class AppSettingsSerializationTest {
             ),
             globalDefaultColorArgb = 0xFF4DD8FF.toInt(),
             globalDefaultDurationMs = 3000L,
-            ecoModeEnabled = true,
         )
 
         val encoded = json.encodeToString(AppSettings.serializer(), settings)
@@ -34,6 +33,12 @@ class AppSettingsSerializationTest {
     @Test
     fun `defaults are used when nothing stored`() {
         assertEquals(emptyList<AppEntry>(), AppSettings.DEFAULT.entries)
-        assertEquals(false, AppSettings.DEFAULT.ecoModeEnabled)
+    }
+
+    @Test
+    fun `ignores removed ecoModeEnabled field from older stored settings`() {
+        val legacyJson = """{"entries":[],"ecoModeEnabled":true}"""
+        val decoded = json.decodeFromString(AppSettings.serializer(), legacyJson)
+        assertEquals(AppSettings.DEFAULT, decoded)
     }
 }
