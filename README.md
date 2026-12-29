@@ -23,10 +23,11 @@ An "eco mode" toggle limits how often repeat notifications from the same app can
 
 ## Status
 
-v1.6: notification listening, per-app allowlist with color/duration, the lockscreen flash, repeat-until-dismissed reminders, the continuous charging-mode snake display, and an in-app About screen (source link, version) are implemented. The snake display hides the status and navigation bars for a true full-screen sweep (swipe from an edge to reveal them briefly).
+v1.7: notification listening, per-app allowlist with color/duration, the lockscreen flash, repeat-until-dismissed reminders, the continuous charging-mode snake display, and an in-app About screen (source link, version) are implemented. The snake display hides the status and navigation bars for a true full-screen sweep (swipe from an edge to reveal them briefly).
 
 New since v1.4:
 
+- **Toolchain & dependency upgrade (v1.7).** Upgraded Gradle (`9.6.1`), AGP (`9.5.3`), Kotlin (`2.5.0`), `compileSdk` (`37.1`, `targetSdk 36`), Compose BOM (`2026.12.00`), AndroidX/DataStore/Serialization libraries, and CI JDK (`21`).
 - **Touch-to-dismiss (v1.6).** Fixes a serious bug: because the display draws over the lock screen and had no dismiss gesture, a locked, charging phone whose notifications couldn't be cleared without unlocking (a missed call, for instance) could become impossible to unlock — the power button only made the display reappear. Any touch now dismisses it for 30 seconds.
 - **Call suppression (v1.5).** The display no longer appears over an incoming-call screen ([#1](https://github.com/jimandreas/Blinken/issues/1)).
 - **Lock-screen-only gating (v1.5).** Nothing is shown while the unlocked phone is in active use, and the internal trigger no longer surfaces as a stray heads-up notification after unlocking.
