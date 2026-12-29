@@ -4,7 +4,7 @@ Concise guide for working on **Blinken**, a single-module Android app (`com.bamm
 
 ## 1. Build, Run, and Test Commands
 
-Run from the repository root using the Gradle wrapper (`./gradlew` on Unix/Git Bash, `.\gradlew.bat` on Windows PowerShell). Requires Android SDK (`minSdk 24`, `compileSdk`/`targetSdk 36`) and JDK 11+ (Gradle daemon uses JDK 21; CI uses JDK 17).
+Run from the repository root using the Gradle wrapper (`./gradlew` on Unix/Git Bash, `.\gradlew.bat` on Windows PowerShell). Requires Android SDK (`minSdk 24`, `compileSdk 37.1`, `targetSdk 36`) and JDK 11+ (Gradle daemon and CI use JDK 21).
 
 ```bash
 # Assemble debug APK
