@@ -40,4 +40,4 @@ Signed release builds are published automatically to [GitHub Releases](https://g
 ./gradlew assembleDebug
 ```
 
-Requires JDK 11+ and the Android SDK (targetSdk 36, minSdk 24). See `BUILDING.md` for test commands and release details.
+Requires JDK 17+ (the Gradle daemon uses JDK 21) and the Android SDK (compileSdk 37.1, targetSdk 36, minSdk 24). See `BUILDING.md` for test commands and release details.

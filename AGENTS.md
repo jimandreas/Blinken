@@ -4,7 +4,7 @@ Concise guide for working on **Blinken**, a single-module Android app (`com.bamm
 
 ## 1. Build, Run, and Test Commands
 
-Run from the repository root using the Gradle wrapper (`./gradlew` on Unix/Git Bash, `.\gradlew.bat` on Windows PowerShell). Requires Android SDK (`minSdk 24`, `compileSdk 37.1`, `targetSdk 36`) and JDK 11+ (Gradle daemon and CI use JDK 21).
+Run from the repository root using the Gradle wrapper (`./gradlew` on Unix/Git Bash, `.\gradlew.bat` on Windows PowerShell). Requires Android SDK (`minSdk 24`, `compileSdk 37.1`, `targetSdk 36`) and JDK 17+ (Gradle daemon and CI use JDK 21; bytecode targets Java 11).
 
 ```bash
 # Assemble debug APK
@@ -32,6 +32,7 @@ Run from the repository root using the Gradle wrapper (`./gradlew` on Unix/Git B
   `adb shell cmd notification disallow_listener com.bammellab.blinken/com.bammellab.blinken.notification.BlinkenListenerService` followed by `allow_listener`.
 - USB-connected devices always report charging; use `adb shell dumpsys battery unplug` to test unplugged flashes, and always run `adb shell dumpsys battery reset` afterward.
 - Releases: bump `versionCode` and `versionName` in `app/build.gradle.kts` (and update `README.md` status) before pushing a matching `vX.Y` tag.
+- CI cleanup note (`.github/workflows/release.yml`): GitHub Actions currently warns on Node 20 deprecation across `actions/checkout@v4`, `actions/setup-java@v4` (migrate to `@v5`), `gradle/actions/setup-gradle@v4`, `r0adkll/sign-android-release@v1`, and `softprops/action-gh-release@v2.6.2` (check existing upstream tags before bumping).
 
 ## 2. Directory Layout & Architecture
 
